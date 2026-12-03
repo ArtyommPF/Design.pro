@@ -63,3 +63,29 @@ class RequestForm(forms.ModelForm):
             raise forms.ValidationError("Загрузите изображение JPG, JPEG, PNG или BMP.")
 
         return image
+
+class RequestStatusForm(forms.ModelForm):
+    status = forms.ChoiceField(
+        label="Новый статус",
+        choices=[
+            ("", "Выберите статус"),
+            (DesignRequest.Status.IN_PROGRESS, "Принято в работу"),
+            (DesignRequest.Status.DONE, "Выполнено"),
+        ],
+    )
+
+    class Meta:
+        model = DesignRequest
+        fields = ["status", "comment", "design_image"]
+
+    def clean(self):
+        data = super().clean()
+        status = data.get("status")
+
+        if status == DesignRequest.Status.IN_PROGRESS and not data.get("comment"):
+            self.add_error("comment", "Укажите комментарий.")
+
+        if status == DesignRequest.Status.DONE and not data.get("design_image"):
+            self.add_error("design_image", "Загрузите готовый дизайн.")
+
+        return data

@@ -42,3 +42,8 @@ def delete_request_images(sender, instance, using, **kwargs):
                 lambda storage=image.storage, filename=image.name: storage.delete(filename),
                 using=using,
             )
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    full_name = models.CharField(max_length=150)
+    consent_at = models.DateTimeField(auto_now_add=True)

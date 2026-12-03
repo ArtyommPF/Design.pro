@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design.pro</title>
+  <style>
+    body { max-width: 65rem; margin: auto; padding: 1rem; font: 1rem/1.5 system-ui; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+    .errorlist { color: #a32121; }
+    [aria-invalid="true"] { outline: 2px solid #a32121; }
+    article { border-bottom: 1px solid #ddd; padding-block: 0.75rem; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+    .gallery img { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Основное меню">
+      <a href="{% url 'home' %}">Design.pro</a>
+      {% block navigation %}{% endblock %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

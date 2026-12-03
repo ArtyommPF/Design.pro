@@ -20,4 +20,5 @@ urlpatterns = [
     path("requests/", views.RequestListView.as_view(), name="request-list"),
     path("requests/new/", views.RequestCreateView.as_view(), name="request-create"),
     path("media/<path:filename>", views.project_image, name="project-image"),
+    path("requests/<int:pk>/delete/", views.RequestDeleteView.as_view(), name="request-delete"),
 ]

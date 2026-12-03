@@ -23,6 +23,9 @@
       <p><strong>{{ project.get_status_display }}</strong></p>
       {% if project.comment %}<p>Комментарий студии: {{ project.comment }}</p>{% endif %}
       <a href="{{ project.room_image.url }}">Фото или план</a>
+      {% if project.status == "new" %}
+      <a href="{% url 'request-delete' project.pk %}">Удалить заявку</a>
+      {% endif %}
     </article>
   {% empty %}
     <p>Заявок пока нет.</p>

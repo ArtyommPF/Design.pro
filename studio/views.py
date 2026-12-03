@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, DeleteView, ListView
 
 from .forms import RegistrationForm, RequestForm
 from .models import DesignRequest, Profile
@@ -93,3 +94,18 @@ def project_image(request, filename):
         return FileResponse(image.open("rb"))
     except FileNotFoundError as error:
         raise Http404 from error
+
+class RequestDeleteView(LoginRequiredMixin, DeleteView):
+    template_name = "studio/request_confirm_delete.html"
+    success_url = reverse_lazy("request-list")
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_queryset(self):
+        return DesignRequest.objects.filter(
+            owner=self.request.user,
+            status=DesignRequest.Status.NEW,
+        )
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)

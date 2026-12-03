@@ -21,10 +21,23 @@
       <p>{{ project.created_at|date:"d.m.Y H:i" }} · {{ project.category }}</p>
       <p>{{ project.description|linebreaksbr }}</p>
       <p><strong>{{ project.get_status_display }}</strong></p>
-      {% if project.comment %}<p>Комментарий студии: {{ project.comment }}</p>{% endif %}
-      <a href="{{ project.room_image.url }}">Фото или план</a>
+
+      {% if project.comment %}
+        <p>Комментарий студии: {{ project.comment }}</p>
+      {% endif %}
+
+      {% if project.room_image %}
+        <a href="{{ project.room_image.url }}">Фото или план</a>
+      {% endif %}
+
+      {% if project.status == "done" %}
+        {% if project.design_image %}
+          <a href="{{ project.design_image.url }}">Смотреть готовый дизайн</a>
+        {% endif %}
+      {% endif %}
+
       {% if project.status == "new" %}
-      <a href="{% url 'request-delete' project.pk %}">Удалить заявку</a>
+        <a href="{% url 'request-delete' project.pk %}">Удалить заявку</a>
       {% endif %}
     </article>
   {% empty %}

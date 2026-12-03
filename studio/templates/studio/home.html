@@ -1,6 +1,30 @@
 {% extends "studio/base.html" %}
 
 {% block content %}
-  <h1>Студия дизайна интерьеров Design.pro</h1>
-  <p>Отправьте фото или план помещения, чтобы заказать дизайн.</p>
+  <h1>Дизайн жилых интерьеров</h1>
+  <p>Загрузите фото или план помещения и расскажите, что хотите изменить.</p>
+
+  {% if user.is_authenticated %}
+    <p><a href="{% url 'request-create' %}">Подать заявку</a></p>
+  {% else %}
+    <p><a href="{% url 'register' %}">Зарегистрироваться</a></p>
+  {% endif %}
+
+  <h2>Готовые проекты</h2>
+  <p>Заявок в работе: <strong>{{ in_progress }}</strong></p>
+
+  <div class="gallery">
+    {% for project in projects %}
+      <article>
+        <a href="{{ project.design_image.url }}">
+          <img src="{{ project.design_image.url }}" width="640" height="420"
+               alt="Готовый дизайн по заявке «{{ project.title }}»">
+        </a>
+        <h3>{{ project.title }}</h3>
+        <p>{{ project.category }} · {{ project.created_at|date:"d.m.Y H:i" }}</p>
+      </article>
+    {% empty %}
+      <p>Готовых проектов пока нет.</p>
+    {% endfor %}
+  </div>
 {% endblock %}

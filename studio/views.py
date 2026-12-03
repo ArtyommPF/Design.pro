@@ -12,7 +12,18 @@ from .models import DesignRequest, Profile
 
 
 def home(request):
-    return render(request, "studio/home.html")
+    status = DesignRequest.Status
+    projects = (
+        DesignRequest.objects.filter(status=status.DONE)
+        .select_related("category")
+        .order_by("-created_at", "-pk")[:4]
+    )
+    in_progress = DesignRequest.objects.filter(status=status.IN_PROGRESS).count()
+
+    return render(request, "studio/home.html", {
+        "projects": projects,
+        "in_progress": in_progress,
+    })
 
 
 @transaction.atomic

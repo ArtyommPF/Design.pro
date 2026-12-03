@@ -1,4 +1,6 @@
 from unicodedata import name
+from pathlib import Path
+from .models import DesignRequest
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -38,3 +40,26 @@ class RegistrationForm(UserCreationForm):
         ):
             raise forms.ValidationError("ФИО может содержать только кириллицу, дефис и пробелы.")
         return full_name
+
+class RequestForm(forms.ModelForm):
+    class Meta:
+        model = DesignRequest
+        fields = ["title", "description", "category", "room_image"]
+
+    def clean_room_image(self):
+        image = self.cleaned_data["room_image"]
+        formats = {
+            ".jpg": "JPEG",
+            ".jpeg": "JPEG",
+            ".png": "PNG",
+            ".bmp": "BMP",
+        }
+
+        if image.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("Размер файла должен быть не больше 2 МБ.")
+
+        extension = Path(image.name).suffix.lower()
+        if formats.get(extension) != image.image.format:
+            raise forms.ValidationError("Загрузите изображение JPG, JPEG, PNG или BMP.")
+
+        return image

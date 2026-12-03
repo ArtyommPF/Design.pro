@@ -17,5 +17,7 @@ urlpatterns = [
         name="login",
     ),
     path("logout/", LogoutView.as_view(), name="logout"),
-    path("requests/", views.request_list, name="request-list"),
+    path("requests/", views.RequestListView.as_view(), name="request-list"),
+    path("requests/new/", views.RequestCreateView.as_view(), name="request-create"),
+    path("media/<path:filename>", views.project_image, name="project-image"),
 ]

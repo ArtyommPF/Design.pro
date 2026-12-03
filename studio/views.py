@@ -1,9 +1,13 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.views.decorators.cache import never_cache
+from django.views.generic import CreateView, ListView
 
-from .forms import RegistrationForm
-from .models import Profile
+from .forms import RegistrationForm, RequestForm
+from .models import DesignRequest, Profile
 
 
 def home(request):
@@ -28,6 +32,64 @@ def register(request):
     })
 
 
-@login_required
-def request_list(request):
-    return render(request, "studio/request_list.html")
+class RequestListView(LoginRequiredMixin, ListView):
+    template_name = "studio/request_list.html"
+    context_object_name = "projects"
+
+    def get_queryset(self):
+        self.selected = self.request.GET.get("status", "")
+        if self.selected not in DesignRequest.Status.values:
+            self.selected = ""
+
+        projects = DesignRequest.objects.filter(owner=self.request.user).select_related("category")
+        if self.selected:
+            projects = projects.filter(status=self.selected)
+        return projects
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            selected=self.selected,
+            statuses=DesignRequest.Status.choices,
+            **kwargs,
+        )
+
+
+class RequestCreateView(LoginRequiredMixin, CreateView):
+    form_class = RequestForm
+    template_name = "studio/form.html"
+    success_url = reverse_lazy("request-list")
+    extra_context = {"heading": "Новая заявка", "submit": "Отправить заявку"}
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+@never_cache
+def project_image(request, filename):
+    if filename.startswith("rooms/"):
+        if not request.user.is_authenticated:
+            raise Http404
+
+        projects = DesignRequest.objects.all()
+        if not request.user.is_superuser:
+            projects = projects.filter(owner=request.user)
+
+        project = get_object_or_404(projects, room_image=filename)
+        image = project.room_image
+    else:
+        project = get_object_or_404(
+            DesignRequest,
+            design_image=filename,
+            status=DesignRequest.Status.DONE,
+        )
+        image = project.design_image
+
+    try:
+        return FileResponse(image.open("rb"))
+    except FileNotFoundError as error:
+        raise Http404 from error

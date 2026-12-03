@@ -2,4 +2,29 @@
 
 {% block content %}
   <h1>Мои заявки</h1>
+  <p><a href="{% url 'request-create' %}">Подать заявку</a></p>
+
+  <form method="get">
+    <label for="status">Статус</label>
+    <select name="status" id="status">
+      <option value="">Все статусы</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}"{% if selected == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Показать</button>
+  </form>
+
+  {% for project in projects %}
+    <article>
+      <h2>{{ project.title }}</h2>
+      <p>{{ project.created_at|date:"d.m.Y H:i" }} · {{ project.category }}</p>
+      <p>{{ project.description|linebreaksbr }}</p>
+      <p><strong>{{ project.get_status_display }}</strong></p>
+      {% if project.comment %}<p>Комментарий студии: {{ project.comment }}</p>{% endif %}
+      <a href="{{ project.room_image.url }}">Фото или план</a>
+    </article>
+  {% empty %}
+    <p>Заявок пока нет.</p>
+  {% endfor %}
 {% endblock %}

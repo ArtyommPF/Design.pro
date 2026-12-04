@@ -83,6 +83,11 @@ class RequestStatusForm(forms.ModelForm):
         model = DesignRequest
         fields = ["status", "comment", "design_image"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.status != DesignRequest.Status.NEW:
+            self.fields['status'].disabled = True
+
     def clean(self):
         data = super().clean()
         status = data.get("status")

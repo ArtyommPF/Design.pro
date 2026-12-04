@@ -4,9 +4,20 @@
   <h1>Обработка заявки: {{ object.title }}</h1>
   <p>Клиент: {{ object.owner.username }} | Текущий статус: {{ object.get_status_display }}</p>
 
+  <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd; background: #fafafa;">
+    <p><strong>Фото или план помещения:</strong></p>
+    {% if object.room_image %}
+      <a href="{{ object.room_image.url }}" target="_blank">
+        <img src="{{ object.room_image.url }}" alt="Фото или план" style="max-width: 300px; max-height: 300px; border: 1px solid #ccc;">
+      </a>
+      <p><small>(Нажмите на картинку, чтобы открыть в полном размере)</small></p>
+    {% else %}
+      <p style="color: #a32121;">Клиент не прикрепил фото.</p>
+    {% endif %}
+  </div>
+
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-
 
     {{ form.as_p }}
 

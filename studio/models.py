@@ -26,7 +26,7 @@ class DesignRequest(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     room_image = models.ImageField("Фото или план помещения", upload_to="rooms/")
     design_image = models.ImageField("Готовый дизайн", upload_to="designs/", blank=True)
-    comment = models.TextField("Комментарий", blank=True)
+    comment = models.TextField("Комментарий", blank=True, max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=15, choices=Status.choices, default=Status.NEW)
 

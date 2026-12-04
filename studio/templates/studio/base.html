@@ -21,7 +21,8 @@
 
         {% if user.is_staff or user.is_superuser %}
           <a href="{% url 'admin-request-list' %}">Панель администратора</a>
-          <form method="post" action="{% url 'logout' %}">
+          <a href="{% url 'category-list' %}">Категории</a>
+            <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit">Выход</button>
           </form>

@@ -1,0 +1,31 @@
+{% extends "studio/base.html" %}
+
+{% block content %}
+  <h1>Управление категориями</h1>
+
+  <p><a href="{% url 'category-create' %}">Добавить новую категорию</a></p>
+  <p><a href="{% url 'admin-request-list' %}">← Вернуться к заявкам</a></p>
+
+  <table border="1" style="width: 100%; text-align: left; margin-top: 20px;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Действие</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cat in categories %}
+        <tr>
+          <td>{{ cat.id }}</td>
+          <td>{{ cat.name }}</td>
+          <td>
+            <a href="{% url 'category-delete' cat.pk %}">Удалить</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">Категорий пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

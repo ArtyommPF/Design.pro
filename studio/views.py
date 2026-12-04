@@ -6,9 +6,10 @@ from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from .forms import RegistrationForm, RequestForm, RequestStatusForm
-from .models import DesignRequest, Profile
+from .forms import RegistrationForm, RequestForm, RequestStatusForm, CategoryForm
+from .models import DesignRequest, Profile, Category
 from django.shortcuts import redirect
+
 
 def home(request):
     if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
@@ -157,3 +158,21 @@ class AdminRequestUpdateView(AdminRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         return super().form_valid(form)
+
+class CategoryListView(AdminRequiredMixin, ListView):
+    model = Category
+    template_name = 'studio/category_list.html'
+    context_object_name = 'categories'
+
+class CategoryCreateView(AdminRequiredMixin, CreateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'studio/form.html'
+    success_url = reverse_lazy('category-list')
+    extra_context = {"heading": "Добавить категорию", "submit": "Создать"}
+
+class CategoryDeleteView(AdminRequiredMixin, DeleteView):
+    model = Category
+    template_name = 'studio/request_confirm_delete.html'
+    success_url = reverse_lazy('category-list')
+    http_method_names = ["get", "post", "head", "options"]

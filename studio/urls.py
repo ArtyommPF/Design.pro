@@ -23,4 +23,7 @@ urlpatterns = [
     path("requests/<int:pk>/delete/", views.RequestDeleteView.as_view(), name="request-delete"),
     path('admin-panel/', views.AdminRequestListView.as_view(), name='admin-request-list'),
     path('admin-panel/<int:pk>/edit/', views.AdminRequestUpdateView.as_view(), name='admin-request-edit'),
+    path('admin-panel/categories/', views.CategoryListView.as_view(), name='category-list'),
+    path('admin-panel/categories/create/', views.CategoryCreateView.as_view(), name='category-create'),
+    path('admin-panel/categories/<int:pk>/delete/', views.CategoryDeleteView.as_view(), name='category-delete'),
 ]

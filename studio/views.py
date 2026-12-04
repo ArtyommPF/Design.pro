@@ -50,7 +50,6 @@ class RequestListView(LoginRequiredMixin, ListView):
     context_object_name = "projects"
 
     def dispatch(self, request, *args, **kwargs):
-        # Если пользователь - админ, перенаправляем его на панель администратора
         if request.user.is_staff or request.user.is_superuser:
             return redirect('admin-request-list')
         return super().dispatch(request, *args, **kwargs)

@@ -1,0 +1,16 @@
+{% extends "studio/base.html" %}
+
+{% block content %}
+  <h1>Обработка заявки: {{ object.title }}</h1>
+  <p>Клиент: {{ object.owner.username }} | Текущий статус: {{ object.get_status_display }}</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+
+    {{ form.as_p }}
+
+    <button type="submit">Сохранить изменения</button>
+    <a href="{% url 'admin-request-list' %}">Отмена</a>
+  </form>
+{% endblock %}

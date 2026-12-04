@@ -1,17 +1,19 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
-from django.views.generic import CreateView, ListView
-from django.views.generic import CreateView, DeleteView, ListView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from .forms import RegistrationForm, RequestForm
+from .forms import RegistrationForm, RequestForm, RequestStatusForm
 from .models import DesignRequest, Profile
-
+from django.shortcuts import redirect
 
 def home(request):
+    if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
+        return redirect('admin-request-list')
+
     status = DesignRequest.Status
     projects = (
         DesignRequest.objects.filter(status=status.DONE)
@@ -24,7 +26,6 @@ def home(request):
         "projects": projects,
         "in_progress": in_progress,
     })
-
 
 @transaction.atomic
 def register(request):
@@ -47,6 +48,12 @@ def register(request):
 class RequestListView(LoginRequiredMixin, ListView):
     template_name = "studio/request_list.html"
     context_object_name = "projects"
+
+    def dispatch(self, request, *args, **kwargs):
+        # Если пользователь - админ, перенаправляем его на панель администратора
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect('admin-request-list')
+        return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
         self.selected = self.request.GET.get("status", "")
@@ -120,3 +127,34 @@ class RequestDeleteView(LoginRequiredMixin, DeleteView):
     @transaction.atomic
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+class AdminRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
+
+class AdminRequestListView(AdminRequiredMixin, ListView):
+    model = DesignRequest
+    template_name = 'studio/admin_requests.html'
+    context_object_name = 'requests'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['statuses'] = DesignRequest.Status.choices
+        context['selected_status'] = self.request.GET.get('status', '')
+        return context
+
+class AdminRequestUpdateView(AdminRequiredMixin, UpdateView):
+    model = DesignRequest
+    form_class = RequestStatusForm
+    template_name = 'studio/admin_request_form.html'
+    success_url = reverse_lazy('admin-request-list')
+
+    def form_valid(self, form):
+        return super().form_valid(form)

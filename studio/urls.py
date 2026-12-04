@@ -21,4 +21,6 @@ urlpatterns = [
     path("requests/new/", views.RequestCreateView.as_view(), name="request-create"),
     path("media/<path:filename>", views.project_image, name="project-image"),
     path("requests/<int:pk>/delete/", views.RequestDeleteView.as_view(), name="request-delete"),
+    path('admin-panel/', views.AdminRequestListView.as_view(), name='admin-request-list'),
+    path('admin-panel/<int:pk>/edit/', views.AdminRequestUpdateView.as_view(), name='admin-request-edit'),
 ]
